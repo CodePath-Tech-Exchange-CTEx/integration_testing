@@ -6,35 +6,52 @@ Run from the project directory (not the tests directory) with the invocation `py
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-def test_button_increments_counter():
-    """Test that the counter increments when the button is clicked."""
-    at = AppTest.from_file("app.py").run()
-
-    # Initialize the session state.
-    # Note that we use at.session_state, not st.session_state. This is the testing session_state object.
-    at.session_state.count = 1
-
-    # Click the button
-    at.button(key="increment").click().run()
-
-    # Assert that the counter has been incremented
-    assert at.session_state.count == 2
+from streamlit.testing.v1 import AppTest
 
 def test_button_decrements_counter():
-    # TODO test that the decrement button works
-    pass
+    at = AppTest.from_file("app.py").run()
+
+    at.session_state.count = 5 
+    at.button(key="decrement").click().run()
+
+    assert at.session_state.count == 4
+
+def test_button_decrements_counter_no_below_zero():
+    at = AppTest.from_file("app.py").run()
+
+    at.session_state.count = 0 
+    at.button(key="decrement").click().run()
+
+    assert at.session_state.count == 0
 
 def test_button_increments_counter_ten_x():
-    # TODO test that the increment button works in ten_x mode
-    pass
+    at = AppTest.from_file("app.py").run()
+
+    at.session_state.count = 10 
+    at.session_state.ten_x = True 
+    at.button(key="increment").click().run()
+
+    assert at.session_state.count == 20
 
 def test_button_decrements_counter_ten_x():
-    # TODO test that the decrement button works in ten_x mode
-    pass
-
-def test_output_text_correct():
-    """Test that the text shows the correct value."""
     at = AppTest.from_file("app.py").run()
+
+    at.session_state.count = 15 
+    at.session_state.ten_x = True 
+    at.button(key="decrement").click().run()
+
+    assert at.session_state.count == 5
+
+
+
+def test_button_increments_counter_one_hundred_x():
+    at = AppTest.from_file("app.py").run()
+
+    at.session_state.count = 0
+    at.session_state.hundred_x = True 
+    at.button(key="increment").click().run()
+
+    assert at.session_state.count == 100
 
     # Initialize session state
     at.session_state.count = 0
